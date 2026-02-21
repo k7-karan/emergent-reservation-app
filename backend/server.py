@@ -396,23 +396,17 @@ async def create_booking(booking_data: BookingCreate, authorization: Optional[st
     return new_booking
 
 @api_router.get("/bookings")
-async def get_bookings():
+async def get_bookings(authorization: Optional[str] = Header(None), session_token: Optional[str] = Cookie(None)):
     """Get user's bookings"""
-    try:
-        user = await get_current_user()
-    except:
-        raise HTTPException(status_code=401, detail="Authentication required")
+    user = await get_current_user(authorization, session_token)
     
     bookings = await db.bookings.find({"user_id": user.user_id}, {"_id": 0}).to_list(100)
     return bookings
 
 @api_router.get("/bookings/{booking_id}")
-async def get_booking(booking_id: str):
+async def get_booking(booking_id: str, authorization: Optional[str] = Header(None), session_token: Optional[str] = Cookie(None)):
     """Get booking details"""
-    try:
-        user = await get_current_user()
-    except:
-        raise HTTPException(status_code=401, detail="Authentication required")
+    user = await get_current_user(authorization, session_token)
     
     booking_doc = await db.bookings.find_one({"booking_id": booking_id, "user_id": user.user_id}, {"_id": 0})
     if not booking_doc:
@@ -420,12 +414,9 @@ async def get_booking(booking_id: str):
     return booking_doc
 
 @api_router.put("/bookings/{booking_id}/cancel")
-async def cancel_booking(booking_id: str):
+async def cancel_booking(booking_id: str, authorization: Optional[str] = Header(None), session_token: Optional[str] = Cookie(None)):
     """Cancel booking"""
-    try:
-        user = await get_current_user()
-    except:
-        raise HTTPException(status_code=401, detail="Authentication required")
+    user = await get_current_user(authorization, session_token)
     
     booking_doc = await db.bookings.find_one({"booking_id": booking_id, "user_id": user.user_id}, {"_id": 0})
     if not booking_doc:
