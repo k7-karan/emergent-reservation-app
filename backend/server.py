@@ -501,27 +501,21 @@ async def create_review(review_data: ReviewCreate, authorization: Optional[str] 
 # ==================== ADMIN ROUTES ====================
 
 @api_router.get("/admin/bookings")
-async def get_all_bookings():
+async def get_all_bookings(authorization: Optional[str] = Header(None), session_token: Optional[str] = Cookie(None)):
     """Get all bookings (Admin only)"""
-    try:
-        user = await get_current_user()
-        if user.role != UserRole.ADMIN:
-            raise HTTPException(status_code=403, detail="Admin access required")
-    except:
-        raise HTTPException(status_code=401, detail="Authentication required")
+    user = await get_current_user(authorization, session_token)
+    if user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin access required")
     
     bookings = await db.bookings.find({}, {"_id": 0}).to_list(1000)
     return bookings
 
 @api_router.get("/admin/analytics")
-async def get_analytics():
+async def get_analytics(authorization: Optional[str] = Header(None), session_token: Optional[str] = Cookie(None)):
     """Get basic analytics (Admin only)"""
-    try:
-        user = await get_current_user()
-        if user.role != UserRole.ADMIN:
-            raise HTTPException(status_code=403, detail="Admin access required")
-    except:
-        raise HTTPException(status_code=401, detail="Authentication required")
+    user = await get_current_user(authorization, session_token)
+    if user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin access required")
     
     total_properties = await db.properties.count_documents({})
     total_bookings = await db.bookings.count_documents({})
