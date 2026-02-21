@@ -269,19 +269,19 @@ async def create_session(response: Response, session_id: str = Header(..., alias
         raise HTTPException(status_code=500, detail=str(e))
 
 @api_router.get("/auth/me")
-async def get_me(current_user: User = None):
+async def get_me(authorization: Optional[str] = Header(None), session_token: Optional[str] = Cookie(None)):
     """Get current user info"""
     try:
-        user = await get_current_user()
+        user = await get_current_user(authorization, session_token)
         return user
     except:
         raise HTTPException(status_code=401, detail="Not authenticated")
 
 @api_router.post("/auth/logout")
-async def logout(response: Response, current_user: User = None):
+async def logout(response: Response, authorization: Optional[str] = Header(None), session_token: Optional[str] = Cookie(None)):
     """Logout user"""
     try:
-        user = await get_current_user()
+        user = await get_current_user(authorization, session_token)
         # Delete all sessions for this user
         await db.user_sessions.delete_many({"user_id": user.user_id})
         # Clear cookie
