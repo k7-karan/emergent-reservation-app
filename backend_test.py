@@ -231,14 +231,14 @@ class BackendTester:
             print(f"❌ Failed to get properties: {e}")
             return
 
-        # Test 1: Create booking
+        # Test 1: Create booking with specified test data
         booking_data = {
-            "property_id": property_id,
-            "date": (datetime.now() + timedelta(days=15)).strftime("%Y-%m-%d"),  # 15 days from now
-            "time": "19:00",
-            "pax": 10,
+            "property_id": property_id,  # Will use first available property or prop_001 if it exists
+            "date": "2026-03-15",
+            "time": "18:00", 
+            "pax": 50,
             "event_type": "corporate_meeting",
-            "special_instructions": "Test booking for API testing"
+            "special_instructions": "Need projector setup"
         }
         
         booking_id = None
