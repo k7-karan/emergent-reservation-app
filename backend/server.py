@@ -337,27 +337,22 @@ async def get_property(property_id: str):
     return property_doc
 
 @api_router.post("/properties")
-async def create_property(property_data: PropertyCreate):
+async def create_property(property_data: PropertyCreate, authorization: Optional[str] = Header(None), session_token: Optional[str] = Cookie(None)):
     """Create new property (Admin only)"""
-    try:
-        user = await get_current_user()
-        if user.role != UserRole.ADMIN:
-            raise HTTPException(status_code=403, detail="Admin access required")
-    except:
-        raise HTTPException(status_code=401, detail="Authentication required")
+    user = await get_current_user(authorization, session_token)
+    if user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin access required")
     
     new_property = Property(**property_data.dict())
     await db.properties.insert_one(new_property.dict())
     return new_property
 
 @api_router.put("/properties/{property_id}")
-async def update_property(property_id: str, property_data: PropertyCreate):
+async def update_property(property_id: str, property_data: PropertyCreate, authorization: Optional[str] = Header(None), session_token: Optional[str] = Cookie(None)):
     """Update property (Admin only)"""
-    try:
-        user = await get_current_user()
-        if user.role != UserRole.ADMIN:
-            raise HTTPException(status_code=403, detail="Admin access required")
-    except:
+    user = await get_current_user(authorization, session_token)
+    if user.role != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin access required")
         raise HTTPException(status_code=401, detail="Authentication required")
     
     update_data = property_data.dict()
