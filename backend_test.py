@@ -357,6 +357,21 @@ class BackendTester:
             if response.status_code == 200:
                 review = response.json()
                 self.log_test("POST /api/reviews", True, f"Created review with rating {review.get('rating')}")
+                
+                # Test that property rating got updated
+                try:
+                    prop_response = requests.get(f"{BACKEND_URL}/properties/{property_id}")
+                    if prop_response.status_code == 200:
+                        updated_property = prop_response.json()
+                        updated_rating = updated_property.get('rating', 0)
+                        if updated_rating > 0:
+                            self.log_test("Property rating updated after review", True, f"Property rating updated to {updated_rating}")
+                        else:
+                            self.log_test("Property rating updated after review", False, "Property rating not updated")
+                    else:
+                        self.log_test("Property rating updated after review", False, "Could not retrieve property to check rating")
+                except Exception as e:
+                    self.log_test("Property rating updated after review", False, f"Failed to check property rating: {e}")
             else:
                 self.log_test("POST /api/reviews", False, f"Status: {response.status_code}", response.text)
         except Exception as e:
