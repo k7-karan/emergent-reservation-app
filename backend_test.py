@@ -94,7 +94,18 @@ class BackendTester:
         except Exception as e:
             self.log_test("GET /api/properties?property_type=restaurant", False, f"Request failed: {e}")
 
-        # Test 4: Get properties with parking filter
+        # Test 4: Get properties with veg_non_veg filter
+        try:
+            response = requests.get(f"{BACKEND_URL}/properties?veg_non_veg=veg")
+            if response.status_code == 200:
+                properties = response.json()
+                self.log_test("GET /api/properties?veg_non_veg=veg", True, f"Retrieved {len(properties)} veg properties")
+            else:
+                self.log_test("GET /api/properties?veg_non_veg=veg", False, f"Status: {response.status_code}", response.text)
+        except Exception as e:
+            self.log_test("GET /api/properties?veg_non_veg=veg", False, f"Request failed: {e}")
+
+        # Test 5: Get properties with parking filter
         try:
             response = requests.get(f"{BACKEND_URL}/properties?parking=true")
             if response.status_code == 200:
