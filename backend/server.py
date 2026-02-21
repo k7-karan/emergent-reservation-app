@@ -463,12 +463,9 @@ async def update_payment(booking_id: str, payment_id: str, razorpay_order_id: st
 # ==================== REVIEW ROUTES ====================
 
 @api_router.post("/reviews")
-async def create_review(review_data: ReviewCreate):
+async def create_review(review_data: ReviewCreate, authorization: Optional[str] = Header(None), session_token: Optional[str] = Cookie(None)):
     """Create review for property"""
-    try:
-        user = await get_current_user()
-    except:
-        raise HTTPException(status_code=401, detail="Authentication required")
+    user = await get_current_user(authorization, session_token)
     
     # Check if property exists
     property_doc = await db.properties.find_one({"property_id": review_data.property_id}, {"_id": 0})
