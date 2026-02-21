@@ -24,71 +24,38 @@ class BackendTester:
             print(f"   Response: {response_data}")
         self.test_results[test_name] = {"success": success, "message": message}
 
-    def create_test_users(self):
-        """Create test user and admin user in database using mongosh"""
-        print("\n=== Creating Test Users ===")
-        
-        # Generate unique IDs and tokens
-        user_id = f"test-user-{int(datetime.now().timestamp())}"
-        admin_id = f"test-admin-{int(datetime.now().timestamp())}"
-        user_token = f"test_session_{int(datetime.now().timestamp())}_user"
-        admin_token = f"test_session_{int(datetime.now().timestamp())}_admin"
-        
-        # Create test user and session
-        user_cmd = f'''mongosh --eval "
-use('reservation_db');
-db.users.insertOne({{
-  user_id: '{user_id}',
-  email: 'test.user.{int(datetime.now().timestamp())}@example.com',
-  name: 'Test User',
-  picture: 'https://via.placeholder.com/150',
-  role: 'user',
-  created_at: new Date()
-}});
-db.user_sessions.insertOne({{
-  user_id: '{user_id}',
-  session_token: '{user_token}',
-  expires_at: new Date(Date.now() + 7*24*60*60*1000),
-  created_at: new Date()
-}});
-print('User created with token: {user_token}');
-"'''
-        
-        # Create test admin and session
-        admin_cmd = f'''mongosh --eval "
-use('reservation_db');
-db.users.insertOne({{
-  user_id: '{admin_id}',
-  email: 'test.admin.{int(datetime.now().timestamp())}@example.com',
-  name: 'Test Admin',
-  picture: 'https://via.placeholder.com/150',
-  role: 'admin',
-  created_at: new Date()
-}});
-db.user_sessions.insertOne({{
-  user_id: '{admin_id}',
-  session_token: '{admin_token}',
-  expires_at: new Date(Date.now() + 7*24*60*60*1000),
-  created_at: new Date()
-}});
-print('Admin created with token: {admin_token}');
-"'''
+    def load_test_tokens(self):
+        """Load test tokens from /tmp/test_tokens.txt file"""
+        print("\n=== Loading Test Tokens ===")
         
         try:
-            os.system(user_cmd)
-            os.system(admin_cmd)
-            self.user_session_token = user_token
-            self.admin_session_token = admin_token
-            self.user_id = user_id
-            self.admin_id = admin_id
-            print(f"✅ Test users created successfully")
-            print(f"User token: {user_token[:20]}...")
-            print(f"Admin token: {admin_token[:20]}...")
+            with open('/tmp/test_tokens.txt', 'r') as f:
+                lines = f.read().strip().split('\n')
+                
+            for line in lines:
+                if '=' in line:
+                    key, value = line.split('=', 1)
+                    if key == 'REGULAR_TOKEN':
+                        self.user_session_token = value
+                    elif key == 'ADMIN_TOKEN':
+                        self.admin_session_token = value
+                    elif key == 'USER_ID':
+                        self.user_id = value
+                    elif key == 'ADMIN_ID':
+                        self.admin_id = value
+            
+            if self.user_session_token and self.admin_session_token:
+                print(f"✅ Test tokens loaded successfully")
+                print(f"User token: {self.user_session_token[:20]}...")
+                print(f"Admin token: {self.admin_session_token[:20]}...")
+                return True
+            else:
+                print("❌ Failed to load required tokens")
+                return False
+                
         except Exception as e:
-            print(f"❌ Failed to create test users: {e}")
+            print(f"❌ Failed to load test tokens: {e}")
             return False
-        
-        return True
 
     def test_public_properties_endpoints(self):
         """Test public property endpoints (no auth required)"""
