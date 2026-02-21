@@ -116,26 +116,34 @@ class BackendTester:
         except Exception as e:
             self.log_test("GET /api/properties?parking=true", False, f"Request failed: {e}")
 
-        # Test 5: Get specific property details
+        # Test 6: Get specific property details (using prop_001)
         try:
-            # First get a property ID
-            response = requests.get(f"{BACKEND_URL}/properties")
-            if response.status_code == 200 and response.json():
-                property_id = response.json()[0]["property_id"]
-                
-                # Test getting specific property
-                response = requests.get(f"{BACKEND_URL}/properties/{property_id}")
-                if response.status_code == 200:
-                    property_data = response.json()
-                    self.log_test(f"GET /api/properties/{property_id}", True, f"Retrieved property: {property_data.get('name', 'Unknown')}")
+            # Test with prop_001 as mentioned in requirements
+            response = requests.get(f"{BACKEND_URL}/properties/prop_001")
+            if response.status_code == 200:
+                property_data = response.json()
+                self.log_test("GET /api/properties/prop_001", True, f"Retrieved property: {property_data.get('name', 'Unknown')}")
+            elif response.status_code == 404:
+                # If prop_001 doesn't exist, try with first available property
+                response = requests.get(f"{BACKEND_URL}/properties")
+                if response.status_code == 200 and response.json():
+                    property_id = response.json()[0]["property_id"]
+                    
+                    # Test getting specific property
+                    response = requests.get(f"{BACKEND_URL}/properties/{property_id}")
+                    if response.status_code == 200:
+                        property_data = response.json()
+                        self.log_test(f"GET /api/properties/{property_id}", True, f"Retrieved property: {property_data.get('name', 'Unknown')}")
+                    else:
+                        self.log_test(f"GET /api/properties/{property_id}", False, f"Status: {response.status_code}", response.text)
                 else:
-                    self.log_test(f"GET /api/properties/{property_id}", False, f"Status: {response.status_code}", response.text)
+                    self.log_test("GET /api/properties/{property_id}", False, "No properties available to test with")
             else:
-                self.log_test("GET /api/properties/{property_id}", False, "No properties available to test with")
+                self.log_test("GET /api/properties/prop_001", False, f"Status: {response.status_code}", response.text)
         except Exception as e:
-            self.log_test("GET /api/properties/{property_id}", False, f"Request failed: {e}")
+            self.log_test("GET /api/properties/prop_001", False, f"Request failed: {e}")
 
-        # Test 6: Get non-existent property (should return 404)
+        # Test 7: Get non-existent property (should return 404)
         try:
             response = requests.get(f"{BACKEND_URL}/properties/non_existent_prop")
             if response.status_code == 404:
