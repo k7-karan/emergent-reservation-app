@@ -371,12 +371,9 @@ async def update_property(property_id: str, property_data: PropertyCreate, autho
 # ==================== BOOKING ROUTES ====================
 
 @api_router.post("/bookings")
-async def create_booking(booking_data: BookingCreate):
+async def create_booking(booking_data: BookingCreate, authorization: Optional[str] = Header(None), session_token: Optional[str] = Cookie(None)):
     """Create new booking"""
-    try:
-        user = await get_current_user()
-    except:
-        raise HTTPException(status_code=401, detail="Authentication required")
+    user = await get_current_user(authorization, session_token)
     
     # Get property details
     property_doc = await db.properties.find_one({"property_id": booking_data.property_id}, {"_id": 0})
