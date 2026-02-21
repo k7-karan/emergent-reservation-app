@@ -505,9 +505,6 @@ print('Test data cleaned up');
         self.test_review_endpoints() 
         self.test_admin_endpoints()
         
-        # Cleanup
-        self.cleanup_test_data()
-        
         # Print summary
         print("\n" + "="*50)
         print("📊 TEST SUMMARY")
