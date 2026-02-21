@@ -167,11 +167,27 @@ class BackendTester:
             response = requests.get(f"{BACKEND_URL}/auth/me", headers=headers)
             if response.status_code == 200:
                 user_data = response.json()
-                self.log_test("GET /api/auth/me", True, f"Retrieved user: {user_data.get('name', 'Unknown')}")
+                self.log_test("GET /api/auth/me (regular user)", True, f"Retrieved user: {user_data.get('name', 'Unknown')}")
             else:
-                self.log_test("GET /api/auth/me", False, f"Status: {response.status_code}", response.text)
+                self.log_test("GET /api/auth/me (regular user)", False, f"Status: {response.status_code}", response.text)
         except Exception as e:
-            self.log_test("GET /api/auth/me", False, f"Request failed: {e}")
+            self.log_test("GET /api/auth/me (regular user)", False, f"Request failed: {e}")
+        
+        # Test 1.5: Get admin user info (should have role='admin')
+        if self.admin_session_token:
+            try:
+                admin_headers = {"Authorization": f"Bearer {self.admin_session_token}"}
+                response = requests.get(f"{BACKEND_URL}/auth/me", headers=admin_headers)
+                if response.status_code == 200:
+                    admin_data = response.json()
+                    if admin_data.get('role') == 'admin':
+                        self.log_test("GET /api/auth/me (admin user)", True, f"Retrieved admin: {admin_data.get('name', 'Unknown')} with role=admin")
+                    else:
+                        self.log_test("GET /api/auth/me (admin user)", False, f"Admin user doesn't have admin role: {admin_data.get('role')}")
+                else:
+                    self.log_test("GET /api/auth/me (admin user)", False, f"Status: {response.status_code}", response.text)
+            except Exception as e:
+                self.log_test("GET /api/auth/me (admin user)", False, f"Request failed: {e}")
 
         # Test 2: Get current user without auth (should fail)
         try:
