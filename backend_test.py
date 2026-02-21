@@ -345,11 +345,11 @@ class BackendTester:
             print(f"❌ Failed to get properties: {e}")
             return
 
-        # Test 1: Create review
+        # Test 1: Create review with specified test data  
         review_data = {
-            "property_id": property_id,
+            "property_id": property_id,  # Will use first available property or prop_001 if it exists
             "rating": 4.5,
-            "comment": "Great place for corporate events. Excellent service and food quality!"
+            "comment": "Great venue for corporate events!"
         }
         
         try:
