@@ -196,6 +196,11 @@ async def get_current_user(authorization: Optional[str] = Header(None), session_
     
     return User(**user_doc)
 
+# Dependency function for FastAPI
+async def current_user_dependency(authorization: Optional[str] = Header(None), session_token: Optional[str] = Cookie(None)):
+    """FastAPI dependency for current user"""
+    return await get_current_user(authorization, session_token)
+
 # ==================== AUTH ROUTES ====================
 
 @api_router.post("/auth/session")
