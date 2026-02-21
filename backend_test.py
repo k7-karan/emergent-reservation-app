@@ -493,9 +493,9 @@ print('Test data cleaned up');
         print("🚀 Starting Backend API Testing")
         print(f"Backend URL: {BACKEND_URL}")
         
-        # Create test users
-        if not self.create_test_users():
-            print("❌ Failed to create test users. Aborting tests.")
+        # Load test tokens
+        if not self.load_test_tokens():
+            print("❌ Failed to load test tokens. Aborting tests.")
             return
         
         # Run tests
